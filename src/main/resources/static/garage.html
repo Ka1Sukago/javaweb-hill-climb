@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车库 · 登山赛车</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=25">
+</head>
+<body>
+<header class="app-header">
+    <a class="brand" href="garage.html"><span class="brand-mark">⛰</span>登山赛车</a>
+    <nav class="nav">
+        <a href="garage.html" class="active">车库</a>
+        <a href="rank.html">排行榜</a>
+    </nav>
+    <span class="header-spacer"></span>
+    <div class="header-user">
+        <span class="coin-badge">
+            <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="9" fill="#c98212"/>
+                <circle cx="10" cy="10" r="7" fill="#ffc857"/>
+                <circle cx="7.5" cy="7.5" r="2.2" fill="#ffe6a8" opacity=".9"/>
+            </svg>
+            <span id="coin-value">0</span>
+        </span>
+        <span class="user-name"><span class="avatar" id="avatar">?</span><span id="nickname">…</span></span>
+        <button class="btn btn-sm" id="checkin-btn" type="button">签到</button>
+        <button class="btn btn-sm btn-ghost" id="logout-btn" type="button">退出</button>
+    </div>
+</header>
+
+<main class="container">
+    <h1 class="page-title">车库 <span class="title-tag">GARAGE</span></h1>
+    <p class="page-subtitle">车辆属性由服务端按等级计算后下发，前端改不动自己的车。</p>
+
+    <div class="vehicle-grid" id="vehicle-grid">
+        <div class="empty">正在加载车库…</div>
+    </div>
+
+    <div class="section-title">选择地图 <span class="count" id="stage-count"></span></div>
+    <div class="stage-row" id="stage-row"></div>
+
+    <div class="play-bar">
+        <div class="play-bar-info">当前选择<strong id="selection">—</strong></div>
+        <button class="btn btn-primary" id="play-btn" type="button" disabled>开始跑</button>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <span>登山赛车 · Java Web 结课项目</span>
+    <a href="https://github.com/Ka1Sukago" target="_blank" rel="noopener noreferrer">GitHub · Ka1Sukago</a>
+</footer>
+
+<script src="js/api.js?v=25"></script>
+<script src="js/ui.js?v=25"></script>
+<script src="js/sound.js?v=25"></script>
+<script src="js/garage.js?v=25"></script>
+</body>
+</html>

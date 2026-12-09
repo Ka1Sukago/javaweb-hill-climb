@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登山赛车 · 登录</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=25">
+</head>
+<body>
+<div class="auth-page">
+    <div class="auth-shell">
+        <section class="auth-hero">
+            <span class="hero-chip">JAVA WEB 结课项目</span>
+            <h1 class="hero-title">登山赛车</h1>
+            <a class="hero-github" href="https://github.com/Ka1Sukago" target="_blank" rel="noopener noreferrer">
+                GitHub · Ka1Sukago
+            </a>
+        </section>
+
+        <section class="auth-card">
+            <div class="auth-logo">
+                <span class="brand-mark">⛰</span>
+                <h2 class="auth-title" id="auth-title">登录</h2>
+            </div>
+            <p class="auth-desc">还没有账号？切到「注册」，30 秒就能开跑。</p>
+
+            <div class="tabs">
+                <button class="tab active" data-mode="login" type="button">登录</button>
+                <button class="tab" data-mode="register" type="button">注册</button>
+            </div>
+
+            <form id="auth-form" novalidate>
+                <div class="field">
+                    <label for="username">用户名</label>
+                    <input id="username" class="input" autocomplete="username"
+                           placeholder="3-16 位字母、数字或下划线" maxlength="16">
+                </div>
+                <div class="field" id="nickname-field" hidden>
+                    <label for="nickname">昵称（可选）</label>
+                    <input id="nickname" class="input" placeholder="排行榜上显示的名字" maxlength="16">
+                </div>
+                <div class="field">
+                    <label for="password">密码</label>
+                    <input id="password" type="password" class="input" autocomplete="current-password"
+                           placeholder="至少 6 位" maxlength="32">
+                </div>
+                <div class="form-error" id="form-error"></div>
+                <button class="btn btn-primary btn-block" id="submit-btn" type="submit">进入游戏</button>
+            </form>
+        </section>
+    </div>
+</div>
+
+<script src="js/api.js?v=25"></script>
+<script src="js/ui.js?v=25"></script>
+<script src="js/sound.js?v=25"></script>
+<script src="js/login.js?v=25"></script>
+</body>
+</html>

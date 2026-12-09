@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>跑图 · 登山赛车</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=25">
+    <script>
+        // 脚本加载/执行出错时直接显示在开局弹窗上，避免页面永远停在"正在连接服务器…"
+        window.addEventListener('error', function (event) {
+            var el = document.getElementById('start-sub');
+            if (!el) {
+                return;
+            }
+            var detail = event.message || (event.target && event.target.src) || '未知错误';
+            el.textContent = '页面脚本加载失败：' + detail;
+            el.style.color = '#ff9b9b';
+        }, true);
+    </script>
+</head>
+<body class="game-body">
+<canvas id="game-canvas"></canvas>
+
+<div class="hud" id="hud" hidden>
+    <div class="hud-top">
+        <div class="hud-panel">
+            <div class="hud-distance"><span id="distance">0</span><small>m</small></div>
+            <div class="hud-chips">
+                <span class="chip-stat coin-stat"><i class="coin-dot"></i><b id="coins">0</b></span>
+                <span class="chip-stat"><b id="speed">0</b><small>km/h</small></span>
+                <span class="chip-stat"><b id="time">0</b><small>s</small></span>
+            </div>
+            <div class="fuel-wrap">
+                <div class="fuel-head">
+                    <span class="fuel-icon"></span>
+                    <span>油量</span>
+                    <span id="fuel-text">100%</span>
+                </div>
+                <div class="fuel-bar">
+                    <div class="fuel-fill" id="fuel-fill"></div>
+                </div>
+            </div>
+            <div class="fuel-next" id="fuel-next">
+                <span class="can-icon"></span>
+                <span id="fuel-next-text">前方没有油桶</span>
+            </div>
+        </div>
+        <div class="hud-actions">
+            <button class="icon-btn" id="sound-btn" type="button" title="音效开关">🔊</button>
+            <button class="icon-btn" id="pause-btn" type="button" title="暂停（空格）">⏸</button>
+            <button class="icon-btn" id="restart-btn" type="button" title="重新开始">↻</button>
+            <button class="icon-btn" id="back-btn" type="button" title="返回车库">✕</button>
+        </div>
+    </div>
+    <div class="air-badge" id="air-badge" hidden>腾空 · <b>→</b> 抬头　<b>←</b> 压头</div>
+</div>
+
+<div class="hint" id="hint" hidden>→ / D 加油门　← / A 刹车倒车　空格 暂停　·　腾空时用前后键控制车身俯仰</div>
+
+<div class="overlay" id="start-overlay">
+    <div class="modal">
+        <h2 id="start-title">准备出发</h2>
+        <p class="modal-sub" id="start-sub">正在连接服务器…</p>
+        <p class="modal-sub" style="margin-top:-8px;line-height:1.9">
+            → / D 前进　　← / A 刹车倒车　空格 暂停<br>
+            腾空时按前进键抬头、后退键压头，落地前把车头调平
+        </p>
+        <div class="modal-actions">
+            <button class="btn btn-primary btn-block" id="start-btn" type="button" disabled>开始</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="pause-overlay" hidden>
+    <div class="modal">
+        <h2>已暂停</h2>
+        <p class="modal-sub">按空格或点击继续</p>
+        <div class="modal-actions">
+            <button class="btn btn-primary" id="resume-btn" type="button">继续</button>
+            <button class="btn btn-ghost" id="pause-back-btn" type="button">返回车库</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="result-overlay" hidden>
+    <div class="modal">
+        <h2 id="result-title">本局结束</h2>
+        <p class="modal-sub" id="result-reason"></p>
+        <div class="result-grid">
+            <div class="result-item"><span>距离</span><strong id="result-distance">0</strong> 米</div>
+            <div class="result-item"><span>金币收入</span><strong id="result-reward">0</strong></div>
+            <div class="result-item"><span>名次</span><strong id="result-rank">—</strong></div>
+            <div class="result-item"><span>最好成绩</span><strong id="result-best">0</strong> 米</div>
+        </div>
+        <div class="result-bonus" id="result-bonus" hidden></div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" id="again-btn" type="button">再来一局</button>
+            <button class="btn" id="result-back-btn" type="button">返回车库</button>
+        </div>
+    </div>
+</div>
+
+<script src="lib/planck.min.js?v=25"></script>
+<script src="js/api.js?v=25"></script>
+<script src="js/ui.js?v=25"></script>
+<script src="js/sound.js?v=25"></script>
+<script src="js/assets.js?v=25"></script>
+<script src="js/sim.js?v=25"></script>
+<script src="js/game.js?v=25"></script>
+</body>
+</html>

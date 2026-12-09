@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>analyzing</title>
+</head>
+<body>
+<pre id="out" style="white-space:pre-wrap;font:12px monospace">working</pre>
+<script>
+    // 简易 radix-2 FFT
+    function fft(re, im) {
+        const n = re.length;
+        for (let i = 1, j = 0; i < n; i++) {
+            let bit = n >> 1;
+            for (; j & bit; bit >>= 1) {
+                j ^= bit;
+            }
+            j ^= bit;
+            if (i < j) {
+                let t = re[i]; re[i] = re[j]; re[j] = t;
+                t = im[i]; im[i] = im[j]; im[j] = t;
+            }
+        }
+        for (let len = 2; len <= n; len <<= 1) {
+            const ang = -2 * Math.PI / len;
+            const wr = Math.cos(ang);
+            const wi = Math.sin(ang);
+            for (let i = 0; i < n; i += len) {
+                let cr = 1, ci = 0;
+                for (let k = 0; k < len / 2; k++) {
+                    const ur = re[i + k], ui = im[i + k];
+                    const vr = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci;
+                    const vi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr;
+                    re[i + k] = ur + vr;
+                    im[i + k] = ui + vi;
+                    re[i + k + len / 2] = ur - vr;
+                    im[i + k + len / 2] = ui - vi;
+                    const ncr = cr * wr - ci * wi;
+                    ci = cr * wi + ci * wr;
+                    cr = ncr;
+                }
+            }
+        }
+    }
+
+    function spectrumPeaks(data, sr, centerSample, fftSize, topN) {
+        const re = new Float32Array(fftSize);
+        const im = new Float32Array(fftSize);
+        const start = Math.max(0, centerSample - fftSize / 2);
+        for (let i = 0; i < fftSize; i++) {
+            const idx = start + i;
+            // Hann 窗
+            const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (fftSize - 1));
+            re[i] = (data[idx] || 0) * w;
+        }
+        fft(re, im);
+        const bins = fftSize / 2;
+        const mags = new Float32Array(bins);
+        let total = 0;
+        for (let i = 1; i < bins; i++) {
+            mags[i] = Math.hypot(re[i], im[i]);
+            total += mags[i];
+        }
+        const order = Array.from({ length: bins - 1 }, (_, i) => i + 1)
+            .sort((a, b) => mags[b] - mags[a])
+            .slice(0, topN)
+            .map(function (bin) {
+                return {
+                    hz: Math.round(bin * sr / fftSize),
+                    mag: +(mags[bin] / (total || 1) * 100).toFixed(2)
+                };
+            });
+        // 频谱重心
+        let num = 0, den = 0;
+        for (let i = 1; i < bins; i++) {
+            num += i * mags[i];
+            den += mags[i];
+        }
+        const centroid = Math.round((num / (den || 1)) * sr / fftSize);
+        return { peaks: order, centroid: centroid };
+    }
+
+    (async function () {
+        const out = document.getElementById('out');
+        try {
+            const resp = await fetch('/audio.mp3');
+            const buf = await resp.arrayBuffer();
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const audio = await ac.decodeAudioData(buf);
+            const sr = audio.sampleRate;
+            const data = audio.getChannelData(0);
+            const seconds = Math.min(10, audio.duration);
+            const n = Math.min(data.length, Math.floor(sr * seconds));
+
+            // 10ms 包络
+            const hop = Math.round(sr * 0.01);
+            const env = [];
+            for (let i = 0; i + hop <= n; i += hop) {
+                let s = 0;
+                for (let j = 0; j < hop; j++) {
+                    const v = data[i + j];
+                    s += v * v;
+                }
+                env.push(Math.sqrt(s / hop));
+            }
+
+            // 找局部峰值
+            const peaks = [];
+            for (let i = 2; i < env.length - 2; i++) {
+                if (env[i] > 0.01 && env[i] >= env[i - 1] && env[i] >= env[i + 1]
+                    && env[i] > env[i - 2] && env[i] > env[i + 2]) {
+                    peaks.push({ t: +(i * 0.01).toFixed(2), a: +env[i].toFixed(3) });
+                }
+            }
+
+            // 对最响的几个峰做频谱
+            const topPeaks = peaks.slice().sort((a, b) => b.a - a.a).slice(0, 6);
+            const spectra = topPeaks.map(function (p) {
+                return {
+                    t: p.t,
+                    a: p.a,
+                    spec: spectrumPeaks(data, sr, Math.round(p.t * sr), 2048, 5)
+                };
+            });
+
+            // 包络采样（0~4 秒，每 50ms）
+            const envSampled = [];
+            for (let i = 0; i < env.length && i < 400; i += 5) {
+                envSampled.push(+(env[i] / (Math.max.apply(null, env) || 1)).toFixed(2));
+            }
+
+            // 逐帧分析：0~3.5 秒，每 50ms 一帧
+            const frames = [];
+            const fftSize = 1024;
+            const stepSamples = Math.round(sr * 0.05);
+            for (let t = 0.05; t < 3.5; t += 0.05) {
+                const center = Math.round(t * sr);
+                const re = new Float32Array(fftSize);
+                const im = new Float32Array(fftSize);
+                const start = Math.max(0, center - fftSize / 2);
+                let rms = 0;
+                for (let i = 0; i < fftSize; i++) {
+                    const v = data[start + i] || 0;
+                    rms += v * v;
+                    const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (fftSize - 1));
+                    re[i] = v * w;
+                }
+                rms = Math.sqrt(rms / fftSize);
+                fft(re, im);
+                const bins = fftSize / 2;
+                let num = 0, den = 0, high = 0, peakBin = 1, peakMag = 0;
+                for (let i = 1; i < bins; i++) {
+                    const mag = Math.hypot(re[i], im[i]);
+                    const hz = i * sr / fftSize;
+                    num += hz * mag;
+                    den += mag;
+                    if (hz > 2000) high += mag;
+                    if (mag > peakMag) { peakMag = mag; peakBin = i; }
+                }
+                frames.push({
+                    t: +t.toFixed(2),
+                    rms: +rms.toFixed(3),
+                    centroid: Math.round(num / (den || 1)),
+                    peak: Math.round(peakBin * sr / fftSize),
+                    highRatio: +(high / (den || 1)).toFixed(2)
+                });
+            }
+
+            const result = {
+                duration: +audio.duration.toFixed(2),
+                sampleRate: sr,
+                channels: audio.numberOfChannels,
+                analyzedSeconds: seconds,
+                maxEnvelope: +Math.max.apply(null, env).toFixed(4),
+                peaks: peaks.slice(0, 30),
+                topSpectra: spectra.slice(0, 4),
+                frames: frames
+            };
+            out.textContent = JSON.stringify(result);
+            document.title = 'done';
+        } catch (e) {
+            out.textContent = 'ERROR: ' + e.message;
+            document.title = 'error';
+        }
+    })();
+</script>
+</body>
+</html>

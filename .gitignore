@@ -1,0 +1,22 @@
+# 构建产物
+target/
+build.log
+
+# 运行时数据（数据库、日志）
+data/
+*.log
+*.err
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 测试残留
+.chrome-profile/
+.chrome-pid
+screenshots/_tmp/
+
+# 系统
+.DS_Store
+Thumbs.db

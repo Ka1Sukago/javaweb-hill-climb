@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <title>登山赛车</title>
+</head>
+<body>
+<script>
+    fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(function (response) {
+            location.replace(response.ok ? 'garage.html' : 'login.html');
+        })
+        .catch(function () {
+            location.replace('login.html');
+        });
+</script>
+</body>
+</html>
